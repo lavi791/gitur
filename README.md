@@ -1,13 +1,20 @@
 # gitur
 
 Fretpath, a free guitar trainer that takes you from zero to master. It is a single
-`index.html` that runs entirely in the browser: no server, no accounts, no paid APIs.
+site that runs entirely in the browser: no server and nothing to pay for. Google sign-in
+(optional) syncs progress through Firebase's free plan.
 
 ## Features
 
 - **Welcome questions and profile**: on first visit it asks about your level, skills,
   styles, goals and practice time, sets your starting level and builds your plan from
   your answers. The profile page shows your stats and tempo progress.
+- **Coach**: the camera watches your hands (MediaPipe hand tracking) and the microphone
+  listens to your notes, giving live tips on finger arch, wrist angle, finger movement,
+  strumming and timing. Video and audio stay on the device.
+- **Ask AI**: a guitar-only helper. The free engine runs a small model on your device with
+  WebLLM (needs WebGPU, best on a laptop). Optionally paste your own Anthropic API key to
+  use Claude instead; the key is stored only in that browser.
 - **Today**: a daily 15-minute practice plan (warm-up, chord changes, riff, fingerstyle
   piece) picked from your weakest and least recently played exercises, with block
   timers, a streak counter and a practice calendar.

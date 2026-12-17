@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fretpath guitar trainer</title>
-<meta name="claude:search" content="A free guitar learning app that takes you from zero to master: a welcome questionnaire that sets your level, an optional Google account that syncs progress, a daily practice plan with streak calendar and tempo goals, playable tab drills, riffs and fingerstyle pieces, and six levels of lessons. Search a library of public-domain songs or paste any chord sheet, detect chords from an audio file, and convert progressions into fingerpicking tabs, strumming patterns, easier capo keys or acoustic versions of rock songs. Includes playable chord diagrams, a metronome, tuning tones and a chord-change trainer, styled like a rosewood guitar neck.">
+<meta name="claude:search" content="A free guitar learning app that takes you from zero to master: a camera coach that tracks your hands and gives technique tips, a guitar-only AI helper, a welcome questionnaire that sets your level, an optional Google account that syncs progress, a daily practice plan with streak calendar and tempo goals, playable tab drills, riffs and fingerstyle pieces, and six levels of lessons. Search a library of public-domain songs or paste any chord sheet, detect chords from an audio file, and convert progressions into fingerpicking tabs, strumming patterns, easier capo keys or acoustic versions of rock songs. Includes playable chord diagrams, a metronome, tuning tones and a chord-change trainer, styled like a rosewood guitar neck.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -191,7 +191,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 <header class="top">
   <div class="brand"><b>Fretpath</b><span>Free guitar lessons, song tools and practice, all in your browser</span><a href="#profile" class="acct" id="acct">Profile</a></div>
   <nav id="nav" aria-label="Sections">
-    <a href="#today">Today</a><a href="#learn">Learn</a><a href="#tab">Tab</a><a href="#songs">Songs</a><a href="#detect">Detect</a><a href="#convert">Convert</a><a href="#chords">Chords</a><a href="#practice">Practice</a>
+    <a href="#today">Today</a><a href="#learn">Learn</a><a href="#tab">Tab</a><a href="#coach">Coach</a><a href="#ask">Ask AI</a><a href="#songs">Songs</a><a href="#detect">Detect</a><a href="#convert">Convert</a><a href="#chords">Chords</a><a href="#practice">Practice</a>
   </nav>
 </header>
 
@@ -226,6 +226,16 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
     <article id="exview"></article>
   </div></div>
 </section>
+
+<!-- COACH -->
+<section class="view" id="v-coach"><div class="band"><div class="wrap" style="display:grid;gap:14px">
+  <div id="coach-root"></div>
+</div></div></section>
+
+<!-- ASK AI -->
+<section class="view" id="v-ask"><div class="band"><div class="wrap" style="display:grid;gap:14px">
+  <div id="ai-root"></div>
+</div></div></section>
 
 <!-- LEARN -->
 <section class="view" id="v-learn">
@@ -1397,8 +1407,16 @@ document.addEventListener('click',e=>{
   else if(id=='pretake'){wStep=0;wAns={};location.hash='welcome'}
 });
 
+/* ---------- context for the AI helper and coach ---------- */
+window.fretpathContext=()=>{
+  const p=store.profile; if(!p) return undefined;
+  const lv=curLevel();
+  const recent=EX.filter(e=>store.tempo[e.id]).sort((a,b)=>(store.lastEx[b.id]||'').localeCompare(store.lastEx[a.id]||'')).slice(0,8).map(e=>({title:e.cat=='piece'?e.pt+' '+e.short:e.t,bestBpm:store.tempo[e.id],goalBpm:e.goal}));
+  return {name:p.name||'',level:lv,levelName:LEVELS[lv].n+' ('+LEVELS[lv].t+')',styles:p.styles||[],goals:p.goals||[],guitar:p.guitar||'',minutesPerDay:p.mins||15,recent};
+};
+
 /* ---------- routing ---------- */
-const VIEWS=['today','learn','tab','songs','detect','convert','chords','practice','welcome','profile'];
+const VIEWS=['today','learn','tab','coach','ask','songs','detect','convert','chords','practice','welcome','profile'];
 function route(){
   let v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';
   if(!store.profile) v='welcome';
@@ -1406,6 +1424,9 @@ function route(){
   VIEWS.forEach(n=>$('#v-'+n).classList.toggle('on',n==v));
   $$('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')=='#'+v));
   if(v!='today') stopBlk();
+  if(v!='coach'&&window.FretCoach&&FretCoach.isRunning&&FretCoach.isRunning()) FretCoach.stop();
+  if(v=='coach'&&window.FretCoach&&!(FretCoach.isRunning&&FretCoach.isRunning())) FretCoach.mount($('#coach-root'));
+  if(v=='ask'&&window.FretAI) FretAI.mount($('#ai-root'));
   if(v=='welcome') renderWelcome();
   if(v=='profile') renderProfile();
   if(v=='today') renderToday();
@@ -1532,5 +1553,8 @@ window.addEventListener('hashchange',route);
 route(); renderAcct(); initFb();
 }
 </script>
+<script src="ai.js"></script>
+<script src="coach.js"></script>
+<script>if(location.hash=='#coach'||location.hash=='#ask')window.dispatchEvent(new HashChangeEvent('hashchange'))</script>
 </body>
 </html>

@@ -5,6 +5,9 @@ Fretpath, a free guitar trainer that takes you from zero to master. It is a sing
 
 ## Features
 
+- **Welcome questions and profile**: on first visit it asks about your level, skills,
+  styles, goals and practice time, sets your starting level and builds your plan from
+  your answers. The profile page shows your stats and tempo progress.
 - **Today**: a daily 15-minute practice plan (warm-up, chord changes, riff, fingerstyle
   piece) picked from your weakest and least recently played exercises, with block
   timers, a streak counter and a practice calendar.
@@ -31,3 +34,34 @@ Open `index.html` in a browser. No build step is needed.
 To host it free on GitHub Pages, the repository must be public (Pages on private
 repositories needs a paid GitHub plan). Then go to **Settings → Pages**, choose
 **Deploy from a branch**, and pick `main` with the `/ (root)` folder.
+
+## Turning on Google sign-in (Firebase, free)
+
+Accounts use Firebase Authentication and Cloud Firestore on the free Spark plan.
+
+1. Go to https://console.firebase.google.com, click **Create a project**, name it `gitur`,
+   and turn Google Analytics off.
+2. **Build → Authentication → Get started → Sign-in method → Google → Enable**, choose
+   a support email, **Save**.
+3. **Authentication → Settings → Authorized domains → Add domain**: `lavi791.github.io`.
+4. **Build → Firestore Database → Create database**, pick a location, start in
+   **production mode**. Then on the **Rules** tab replace the rules with:
+
+   ```
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       match /users/{uid} {
+         allow read, write: if request.auth != null && request.auth.uid == uid;
+       }
+     }
+   }
+   ```
+
+   and click **Publish**.
+5. **Project settings (gear) → General → Your apps → Web (`</>`)**, register an app
+   named `gitur` (no hosting), and copy the `firebaseConfig` object.
+6. Paste it into `index.html` in place of `const FIREBASE_CONFIG=null;`.
+
+The web config is not a secret: the Firestore rules above are what keep each person's
+data private to their own Google account.

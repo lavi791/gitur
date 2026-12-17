@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fretpath guitar trainer</title>
-<meta name="claude:search" content="A free guitar learning app that takes you from zero to master: a daily 15-minute practice plan with streak calendar and tempo goals, playable tab drills, riffs and fingerstyle pieces, and six levels of lessons. Search a library of public-domain songs or paste any chord sheet, detect chords from an audio file, and convert progressions into fingerpicking tabs, strumming patterns, easier capo keys or acoustic versions of rock songs. Includes playable chord diagrams, a metronome, tuning tones and a chord-change trainer, styled like a rosewood guitar neck.">
+<meta name="claude:search" content="A free guitar learning app that takes you from zero to master: a welcome questionnaire that sets your level, an optional Google account that syncs progress, a daily practice plan with streak calendar and tempo goals, playable tab drills, riffs and fingerstyle pieces, and six levels of lessons. Search a library of public-domain songs or paste any chord sheet, detect chords from an audio file, and convert progressions into fingerpicking tabs, strumming patterns, easier capo keys or acoustic versions of rock songs. Includes playable chord diagrams, a metronome, tuning tones and a chord-change trainer, styled like a rosewood guitar neck.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -169,23 +169,48 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:44px}
 .exlist button[aria-pressed=true]{border-color:var(--acc);background:var(--accbg)}
 .exlist small{color:var(--mute);font-size:13px;font-weight:500;flex:none}
 .strum span.x{color:var(--ink)}
+.acct{margin-left:auto;color:#f6ede4;text-decoration:none;border:1.5px solid #ffffff40;border-radius:99px;padding:6px 16px;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:600px){.brand span{display:none}}
+.opts{display:grid;gap:10px}
+.opt{width:100%;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 18px;background:#ffffff10;border-color:#ffffff33;color:#f6ede4;min-height:56px}
+.opt span{font-weight:400;font-size:14px;color:#d8c6b5}
+.opt[aria-pressed=true]{background:#ff6b4a;border-color:#ff6b4a;color:#fff}.opt[aria-pressed=true] span{color:#fff}
+#v-welcome button:not(.pri):not(.opt):not(.lnk){background:transparent;color:#f6ede4;border-color:#ffffff40}
+.win{font-size:20px!important;background:#ffffff10!important;color:#fff;border-color:#ffffff40!important}
+.lnk{background:none;border:0;color:#ff9d85;text-decoration:underline;padding:0 2px;min-height:44px;font-weight:600}
+.wsteps{display:flex;gap:6px;flex-wrap:wrap}.wsteps div{min-width:96px;background:#ffffff14;border-radius:10px;padding:10px 12px;display:grid}.wsteps b{font:800 20px Archivo,sans-serif;color:#fff}.wsteps span{font-size:14px;color:#d8c6b5}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.stats div{background:var(--panel);border-radius:14px;padding:14px;display:grid}.stats b{font:800 32px/1.1 Archivo,sans-serif;color:var(--acc)}.stats span{font-size:14px;color:var(--mute)}
+.tbars{display:grid;gap:12px;margin-top:10px}.tbar{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:12px;align-items:center}.tbar small{color:var(--mute);font-size:13px}
+@media(max-width:600px){.tbar{grid-template-columns:minmax(0,1fr) auto}.tbar .meter2{grid-column:1/-1;grid-row:2}}
+.ans{display:grid;gap:8px;margin-top:10px}.ans div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><b>Fretpath</b><span>Free guitar lessons, song tools and practice, all in your browser</span></div>
+  <div class="brand"><b>Fretpath</b><span>Free guitar lessons, song tools and practice, all in your browser</span><a href="#profile" class="acct" id="acct">Profile</a></div>
   <nav id="nav" aria-label="Sections">
     <a href="#today">Today</a><a href="#learn">Learn</a><a href="#tab">Tab</a><a href="#songs">Songs</a><a href="#detect">Detect</a><a href="#convert">Convert</a><a href="#chords">Chords</a><a href="#practice">Practice</a>
   </nav>
 </header>
 
 <main>
+<!-- WELCOME -->
+<section class="view" id="v-welcome">
+  <div class="hero" style="min-height:calc(100vh - 80px);padding-top:28px"><div class="wrap" style="max-width:720px">
+    <div class="meter"><i id="wprog" style="width:0"></i></div>
+    <div id="wbody" style="display:grid;gap:16px;margin-top:24px"></div>
+  </div></div>
+</section>
+
+<!-- PROFILE -->
+<section class="view" id="v-profile"><div class="band"><div class="wrap" style="display:grid;gap:24px" id="pbody"></div></div></section>
+
 <!-- TODAY -->
 <section class="view" id="v-today">
   <div class="hero"><div class="wrap today">
-    <div style="display:grid;gap:10px"><div class="small" style="color:#cdb9a8" id="tdate"></div><h1>Your 15 minutes</h1><p id="tsum"></p>
+    <div style="display:grid;gap:10px"><div class="small" style="color:#cdb9a8" id="tdate"></div><h1 id="ttitle">Your 15 minutes</h1><p id="tsum"></p><div class="small" style="color:#efe5d3" id="tweek"></div>
       <div class="streak"><b id="tstreak">0</b><span>day streak</span></div></div>
     <div><div class="small" style="color:#cdb9a8;margin-bottom:6px" id="tmon"></div><div class="cal" id="tcal"></div></div>
   </div></div>
@@ -319,9 +344,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 /* ---------- storage ---------- */
 const KEY='fretpath.v1';
-const store={done:{},mine:[],best:{},lvl:null,tempo:{},tcur:{},lastEx:{},days:{},plan:null};
+const store={done:{},mine:[],best:{},lvl:null,tempo:{},tcur:{},lastEx:{},days:{},plan:null,profile:null};
 try{Object.assign(store,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}queueSync()}
 
 /* ---------- theory ---------- */
 const NM=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
@@ -1072,17 +1097,29 @@ function hsh(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),
 function daysSince(k){if(!k)return 99;const [y,m,d]=k.split('-').map(Number);return Math.round((new Date().setHours(0,0,0,0)-new Date(y,m-1,d).getTime())/864e5)}
 function need(e){const r=(store.tempo[e.id]||0)/e.goal;return (r>=1?2:r)+Math.max(0,1-daysSince(store.lastEx[e.id])/3)*.6}
 const CPAIRS=[['Em','Am',0],['G','C',1],['C','D',1],['G','D',1],['Am','Dm',1],['Em','D',1],['Fmaj7','C',2],['G','Cadd9',2],['F','C',3],['Bm','G',3],['Am','F',3],['Bm','A',3]];
+const XSTY={camp:['pop','fingerstyle'],poprif:['fingerstyle','pop'],rockE:['rock'],shuffle:['blues','rock'],penta:['rock','blues'],twinkle:['classical','fingerstyle'],ode:['classical','fingerstyle'],sun:['fingerstyle','rock','classical']};
+const SSTY={rising:['fingerstyle','rock'],grace:['pop','fingerstyle'],scarborough:['fingerstyle','classical'],greensleeves:['classical','fingerstyle'],susanna:['pop'],redriver:['pop','fingerstyle'],circle:['fingerstyle','pop'],sailor:['rock','pop'],shenandoah:['fingerstyle'],saints:['pop','blues'],silent:['classical','pop'],auld:['pop']};
+const EASY=new Set(['grace','susanna','saints','auld','sailor','redriver']);
 function makePlan(force){
   const d=today();
-  if(!force&&store.plan&&store.plan.date==d) return store.plan;
-  const seed=d+(force?Date.now():''), lv=curLevel();
-  const pick=f=>EX.filter(e=>e.lvl<=lv+1&&f(e)).sort((a,b)=>need(a)-need(b)||hsh(seed+a.id)-hsh(seed+b.id))[0];
-  const drill=pick(e=>e.cat=='drill'), riff=pick(e=>e.cat=='riff');
-  const piece=pick(e=>e.cat=='piece'&&(e.pi==0||(store.tempo[e.piece+'.'+(e.pi-1)]||0)>0));
-  const pairs=CPAIRS.filter(p=>p[2]<=lv+1).sort((a,b)=>(store.best[a[0]+'-'+a[1]]||0)-(store.best[b[0]+'-'+b[1]]||0)||hsh(seed+a[0]+a[1])-hsh(seed+b[0]+b[1]));
-  const keep=store.plan&&store.plan.date==d?store.plan.done.length:0;
-  store.plan={date:d,done:[],blocks:[{k:'Warm-up',m:3,ex:drill.id},{k:'Chord changes',m:3,pair:pairs[0].slice(0,2)},{k:'Riff or lick',m:4,ex:riff.id},{k:'Fingerstyle piece',m:5,ex:piece.id}]};
-  if(keep) store.plan.carried=store.days[d]||0;
+  if(!force&&store.plan&&store.plan.date==d&&store.plan.v==2) return store.plan;
+  const seed=d+(force?Date.now():''), lv=curLevel(), P=store.profile||{};
+  const sty=new Set([...(P.styles||[]),P.guitar=='electric'?'rock':P.guitar=='classical'?'classical':'']);
+  const bias=e=>(XSTY[e.piece||e.id]||[]).some(x=>sty.has(x))?-.35:0, used=new Set();
+  const pick=f=>{const x=EX.filter(e=>e.lvl<=lv+1&&!used.has(e.id)&&f(e)).sort((a,b)=>need(a)+bias(a)-need(b)-bias(b)||hsh(seed+a.id)-hsh(seed+b.id))[0];if(x)used.add(x.id);return x};
+  const blocks=planSpec(P,lv).map(b=>{
+    let x;
+    if(b.t=='warm'||b.t=='drill2') x=pick(e=>e.cat=='drill');
+    else if(b.t=='riff') x=pick(e=>e.cat=='riff');
+    else if(b.t=='piece') x=pick(e=>e.cat=='piece'&&(e.pi==0||(store.tempo[e.piece+'.'+(e.pi-1)]||0)>0));
+    else if(b.t=='change'){const pr=CPAIRS.filter(p=>p[2]<=lv+1).sort((a,c)=>(store.best[a[0]+'-'+a[1]]||0)-(store.best[c[0]+'-'+c[1]]||0)||hsh(seed+a[0]+a[1])-hsh(seed+c[0]+c[1]))[0];return {...b,pair:pr.slice(0,2)}}
+    else if(b.t=='song'){
+      const sc=s=>(s.mine?-.8:0)-((SSTY[s.id]||[]).some(x=>sty.has(x))?1:0)+(lv<=1&&!s.mine&&!EASY.has(s.id)?1.5:0)+Math.max(0,1-daysSince(store.lastEx['song:'+s.id])/3)+(hsh(seed+s.id)%100)/1000;
+      const s=allSongs().sort((a,c)=>sc(a)-sc(c))[0]; return {...b,song:s.id};
+    }
+    return x?{...b,ex:x.id}:null;
+  }).filter(Boolean);
+  store.plan={v:2,date:d,done:[],blocks};
   save(); return store.plan;
 }
 let openBlk=null, btimer=null, bleft=0; const mt={count:0,int:null};
@@ -1092,14 +1129,18 @@ function renderToday(){
   const p=makePlan(), now=new Date(), td=today(), mins=store.days[td]||0;
   $('#tdate').textContent=now.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
   $('#tstreak').textContent=streak();
-  $('#tsum').textContent=p.done.length==4?`Session complete: ${mins} minutes today. Come back tomorrow to keep the streak going.`:mins?`${mins} minutes done today. Keep going, or come back later.`:'Four short blocks picked for your level and for what needs work most. Finish any block to count today in your streak.';
+  const tot=p.blocks.reduce((a,b)=>a+b.m,0), P=store.profile||{};
+  $('#ttitle').textContent=`${P.name?P.name+', your':'Your'} ${tot} minutes`;
+  const mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));let wk=0;for(let i=0;i<7;i++){const x=new Date(mon);x.setDate(mon.getDate()+i);if(store.days[dkey(x)])wk++}
+  $('#tweek').textContent=`This week: ${wk} of ${P.days||5} practice days`;
+  $('#tsum').textContent=p.done.length>=p.blocks.length?`Session complete: ${mins} minutes today. Come back tomorrow to keep the streak going.`:mins?`${mins} minutes done today. Keep going, or come back later.`:'Four short blocks picked for your level and for what needs work most. Finish any block to count today in your streak.';
   const y=now.getFullYear(), m=now.getMonth(), first=(new Date(y,m,1).getDay()+6)%7, n=new Date(y,m+1,0).getDate();
   $('#tmon').textContent=now.toLocaleDateString(undefined,{month:'long',year:'numeric'});
   $('#tcal').innerHTML=['M','T','W','T','F','S','S'].map(x=>`<div>${x}</div>`).join('')+rep(first,()=>'<span class="pad"></span>').join('')+
     rep(n,i=>{const k=dkey(new Date(y,m,i+1));return `<span class="${store.days[k]?'on':''}${k==td?' td':''}"${store.days[k]?` title="${store.days[k]} minutes"`:''}>${i+1}</span>`}).join('');
   $('#tblocks').innerHTML=p.blocks.map((b,i)=>{
     const done=p.done.includes(i), ex=b.ex&&exById(b.ex), open=openBlk==i;
-    const name=ex?(ex.cat=='piece'?ex.pt+' · '+ex.short:ex.t):`${b.pair[0]} and ${b.pair[1]}`;
+    const sg=b.song&&allSongs().find(x=>x.id==b.song), name=sg?sg.t:ex?(ex.cat=='piece'?ex.pt+' · '+ex.short:ex.t):b.pair?`${b.pair[0]} and ${b.pair[1]}`:'';
     return `<div class="blk${done?' done':''}" data-blk="${i}">
       <div class="hd"><div class="row" style="flex-wrap:nowrap"><span class="num">${done?'✓':i+1}</span><div><div class="small">${b.k} · ${b.m} min</div><h3>${esc(name)}</h3></div></div>
       <button class="${open?'':'pri'}" data-bopen="${i}">${open?'Close':done?'Again':'Start'}</button></div>
@@ -1108,6 +1149,10 @@ function renderToday(){
 }
 function blockBody(b,i){
   const timer=`<div class="row" style="justify-content:space-between"><div class="timer" id="btime">${fmt(bleft)}</div><div class="row"><button data-btgl>${btimer?'Pause':'Start timer'}</button><button class="pri" data-bdone="${i}">Mark done</button></div></div>`;
+  if(b.song){
+    const s=allSongs().find(x=>x.id==b.song)||SONGS[0], u=[...new Set(chordsIn(s.x))];
+    return timer+`<p>${s.st=='Fingerpicking'?'Fingerpick':'Strum'} it from start to finish twice: once slowly, then at full speed without stopping. ${s.ti?'Time: '+esc(s.ti)+'.':''}</p><div class="mini">${u.map(card).join('')}</div><div class="sheet">${renderSheet(s.x,0)}</div><div class="row"><a class="btn" href="#songs" data-song="${esc(s.id)}">Open in Songs to transpose or convert</a></div>`;
+  }
   if(b.ex) return timer+playerHTML(exById(b.ex));
   const [a,c]=b.pair, best=store.best[a+'-'+c];
   return timer+`<p>Switch between these two chords for 60 seconds and count every clean change, with all strings ringing and no buzz. Do three rounds and try to beat your best.</p>
@@ -1137,8 +1182,9 @@ $('#tblocks').addEventListener('click',e=>{
     const i=+dn.dataset.bdone; if(!p.done.includes(i)) p.done.push(i);
     store.days[today()]=(p.carried||0)+p.done.reduce((a,j)=>a+p.blocks[j].m,0);
     if(p.blocks[i].ex) store.lastEx[p.blocks[i].ex]=today();
+    if(p.blocks[i].song) store.lastEx['song:'+p.blocks[i].song]=today();
     save(); stopBlk(); stopPlay();
-    openBlk=[0,1,2,3].find(j=>!p.done.includes(j))??null; if(openBlk!=null) bleft=p.blocks[openBlk].m*60;
+    openBlk=p.blocks.map((_,j)=>j).find(j=>!p.done.includes(j))??null; if(openBlk!=null) bleft=p.blocks[openBlk].m*60;
     renderToday(); const nb=openBlk!=null&&$(`[data-blk="${openBlk}"]`); if(nb) nb.scrollIntoView({block:'start'});
     return;
   }
@@ -1182,13 +1228,186 @@ $('#presets').addEventListener('click',e=>{
   renderPresets(); convert();
 });
 
+/* ---------- profile & welcome questions ---------- */
+const FIREBASE_CONFIG=null; // paste the Firebase web config object here to turn on Google sign-in
+const QS=[
+ {k:'name',q:'What should we call you?',type:'text',ph:'Your first name'},
+ {k:'exp',q:'Where are you on guitar right now?',opts:[['new','Never really played','Starting from zero'],['few','I know a few chords','Changes are still slow'],['songs','I can strum songs','Open chords and a few strumming patterns'],['fingers','I play fingerstyle or barre chords','Ready for more technique'],['adv','I play well','I want to reach master level']]},
+ {k:'skills',multi:1,q:'Which of these can you already do?',sub:'Pick everything that fits. It fine-tunes where you start.',opts:[['open','Open chords like G, C, D, Em, Am'],['change','Change chords in time'],['strum','Strumming patterns'],['tab','Read tab'],['pick','Basic fingerpicking'],['barre','Barre chords like F and Bm'],['power','Power chords and palm muting'],['lead','Scales, hammer-ons and slides']]},
+ {k:'styles',multi:1,q:'What do you want to play?',opts:[['fingerstyle','Fingerstyle and acoustic'],['rock','Rock and alternative'],['pop','Pop and campfire songs'],['blues','Blues'],['classical','Classical']]},
+ {k:'goals',multi:1,q:'What are your goals?',opts:[['songs','Play songs I like'],['finger','Play solo fingerstyle pieces'],['solo','Play riffs, licks and solos'],['tech','Build clean, fast technique'],['theory','Understand how music works']]},
+ {k:'mins',q:'How long can you practise on a normal day?',opts:[[10,'10 minutes'],[15,'15 minutes'],[20,'20 minutes'],[30,'30 minutes or more']]},
+ {k:'days',q:'How many days a week?',opts:[[3,'3 days'],[5,'5 days'],[7,'Every day']]},
+ {k:'guitar',q:'What guitar do you play?',opts:[['acoustic','Acoustic'],['electric','Electric'],['classical','Classical, with nylon strings']]}
+];
+function levelFrom(p){
+  let l={new:0,few:1,songs:2,fingers:3,adv:4}[p.exp]??1; const s=new Set(p.skills||[]);
+  if(s.has('barre')&&s.has('pick')) l=Math.max(l,3);
+  if(s.has('lead')&&s.has('barre')&&s.has('pick')) l=Math.max(l,4);
+  if(l>=2&&!s.has('open')&&!s.has('strum')) l=1;
+  if(l==0&&s.has('open')) l=1;
+  return Math.min(5,l);
+}
+const BORDER={warm:0,change:1,drill2:1,riff:2,piece:3,song:4};
+function planSpec(p,lv){
+  p=p||{}; const m=p.mins||15, g=new Set(p.goals||[]), n=m<=10?3:m<=20?4:5;
+  const pri=['warm'];
+  if(g.has('finger')) pri.push('piece');
+  if(g.has('songs')) pri.push('song');
+  if(g.has('solo')) pri.push('riff');
+  pri.push(lv<=3?'change':'drill2','riff','piece','song','drill2');
+  const pick=[...new Set(pri)].slice(0,n).sort((a,b)=>BORDER[a]-BORDER[b]);
+  const W={warm:g.has('tech')?3:2,change:2,drill2:2,riff:g.has('solo')?4:3,piece:g.has('finger')?5:4,song:g.has('songs')?5:4};
+  const tw=pick.reduce((a,k)=>a+W[k],0), mins=pick.map(k=>Math.max(2,Math.round(W[k]/tw*m)));
+  mins[mins.length-1]=Math.max(2,mins[mins.length-1]+m-mins.reduce((a,b)=>a+b,0));
+  const NMB={warm:'Warm-up',change:'Chord changes',drill2:'Technique',riff:g.has('solo')?'Riff or solo lick':'Riff or lick',piece:'Fingerstyle piece',song:'Play a song'};
+  return pick.map((k,i)=>({t:k,k:NMB[k],m:mins[i]}));
+}
+let wStep=0, wAns={};
+function renderWelcome(){
+  if(!Object.keys(wAns).length&&store.profile) wAns=JSON.parse(JSON.stringify(store.profile));
+  const n=QS.length; $('#wprog').style.width=Math.min(100,wStep/n*100)+'%';
+  const back=wStep>0?'<button data-wback>Back</button>':'';
+  if(wStep>=n){
+    const lv=levelFrom(wAns), spec=planSpec(wAns,lv), tot=spec.reduce((a,b)=>a+b.m,0);
+    $('#wbody').innerHTML=`<div class="small" style="color:#cdb9a8">Your plan is ready</div>
+      <h1>${wAns.name?esc(wAns.name)+', you':'You'} start at level ${lv+1}: ${LEVELS[lv].n}</h1>
+      <p>${esc(LEVELS[lv].t)}. On each practice day you get ${tot} minutes in ${spec.length} short blocks, picked from what you need most:</p>
+      <div class="wsteps">${spec.map(b=>`<div style="flex:${b.m}"><b>${b.m} min</b><span>${b.k}</span></div>`).join('')}</div>
+      <p>Your goal: ${wAns.days==7?'every day':wAns.days+' days a week'}. The plan moves on as you hit tempo goals and finish lessons, and you can retake these questions any time from your profile.</p>
+      <div class="row"><button class="pri" data-wdone>Start practising</button>${back}</div>`;
+    return;
+  }
+  const q=QS[wStep], val=wAns[q.k];
+  let body;
+  if(q.type=='text') body=`<input type="text" id="wname" class="win" placeholder="${q.ph}" value="${esc(val||'')}" autocomplete="given-name" aria-label="${q.q}"><div class="row"><button class="pri" data-wnext>Next</button>${back}</div>`;
+  else body=`<div class="opts">${q.opts.map(([v,l,s])=>{const on=q.multi?(val||[]).includes(v):val===v;return `<button class="opt" data-wopt="${esc(String(v))}" aria-pressed="${on}"><b>${esc(l)}</b>${s?`<span>${esc(s)}</span>`:''}</button>`}).join('')}</div>${q.multi?`<div class="row"><button class="pri" data-wnext>Next</button>${back}</div>`:back?`<div class="row">${back}</div>`:''}`;
+  $('#wbody').innerHTML=`<div class="small" style="color:#cdb9a8">Question ${wStep+1} of ${n}</div><h1>${esc(q.q)}</h1>${q.sub?`<p>${esc(q.sub)}</p>`:''}${body}
+    ${wStep==0?`<p class="small" style="color:#cdb9a8">${FIREBASE_CONFIG?'Already have an account? <button class="lnk" data-wsign>Sign in with Google</button> · ':''}<button class="lnk" data-wskip>Skip the questions</button></p>`:''}`;
+  if(q.type=='text') setTimeout(()=>{const i=$('#wname');if(i&&!i.value)i.focus()},50);
+}
+function finishWelcome(skip){
+  const def={name:'',exp:'songs',skills:['open','strum'],styles:['fingerstyle','pop'],goals:['songs','finger'],mins:15,days:5,guitar:'acoustic'};
+  const p={...def,...(skip?{}:wAns),updated:Date.now(),created:store.profile?.created||Date.now()};
+  if(skip) p.skipped=1;
+  const lv=levelFrom(p); store.profile=p; store.lvl=lv; curLvl=lv; store.plan=null; openBlk=null; save();
+  wStep=0; wAns={}; location.hash='today'; route();
+}
+$('#wbody').addEventListener('click',e=>{
+  const q=QS[wStep], o=e.target.closest('[data-wopt]');
+  if(o){
+    const v=q.opts.find(x=>String(x[0])==o.dataset.wopt)[0];
+    if(q.multi){const a=new Set(wAns[q.k]||[]);a.has(v)?a.delete(v):a.add(v);wAns[q.k]=[...a];renderWelcome()}
+    else{wAns[q.k]=v;wStep++;renderWelcome()}
+    return;
+  }
+  if(e.target.closest('[data-wnext]')){if(q&&q.type=='text')wAns.name=$('#wname').value.trim().slice(0,40);wStep++;renderWelcome();return}
+  if(e.target.closest('[data-wback]')){wStep=Math.max(0,wStep-1);renderWelcome();return}
+  if(e.target.closest('[data-wdone]')){finishWelcome(false);return}
+  if(e.target.closest('[data-wskip]')){finishWelcome(true);return}
+  if(e.target.closest('[data-wsign]')) signIn();
+});
+$('#wbody').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='wname'){wAns.name=e.target.value.trim().slice(0,40);wStep++;renderWelcome()}});
+
+/* ---------- profile view ---------- */
+function renderProfile(){
+  const p=store.profile||{}, lv=curLevel(), dk=Object.keys(store.days).filter(k=>store.days[k]).sort();
+  const total=dk.reduce((a,k)=>a+store.days[k],0);
+  let best=0,run=0,prev=null;
+  dk.forEach(k=>{const [y,m,d]=k.split('-').map(Number),t=new Date(y,m-1,d).getTime();run=prev!=null&&Math.round((t-prev)/864e5)==1?run+1:1;best=Math.max(best,run);prev=t});
+  const lessons=LEVELS.reduce((a,L)=>a+lvlDone(L),0), lt=LEVELS.reduce((a,L)=>a+L.ls.length,0);
+  const mast=EX.filter(e=>(store.tempo[e.id]||0)>=e.goal).length, tried=EX.filter(e=>store.tempo[e.id]);
+  const lab=q=>{const v=p[q.k];if(q.type=='text')return v||'';const m=new Map(q.opts.map(o=>[o[0],o[1]]));return (q.multi?(v||[]):[v]).map(x=>m.get(x)).filter(Boolean).join(', ')||'Not answered'};
+  $('#pbody').innerHTML=`
+   <div class="lvlhead"><div><div class="small">${user?'Signed in with Google':'Profile on this device'}</div><h1>${esc(p.name||'Your profile')}</h1></div>
+     <div class="row"><a class="btn pri" href="#today">Today's plan</a><button id="pretake">Retake the questions</button></div></div>
+   <div class="stats">${[[`${lv+1}`,`Level: ${LEVELS[lv].n}`],[streak(),'Day streak'],[best,'Longest streak'],[total,'Minutes practised'],[dk.length,'Practice days'],[`${lessons}/${lt}`,'Lessons done'],[`${mast}/${EX.length}`,'Exercises mastered']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>
+   <div class="card" id="acctcard"></div>
+   <div><h2>Tempo progress</h2>${tried.length?`<div class="tbars">${tried.map(e=>{const b=store.tempo[e.id];return `<div class="tbar"><span>${esc(e.cat=='piece'?e.pt+' · '+e.short:e.t)}</span><div class="meter2"><i style="width:${Math.min(100,b/e.goal*100)}%"></i></div><small>${b} of ${e.goal} bpm</small></div>`}).join('')}</div>`:'<p class="small">Press "I played it clean" on any exercise and your tempos appear here.</p>'}</div>
+   <div><h2>Your answers</h2><div class="ans">${QS.filter(q=>q.k!='name').map(q=>`<div><span class="small">${esc(q.q)}</span><span>${esc(lab(q))}</span></div>`).join('')}</div></div>`;
+  renderAcct();
+}
+
+/* ---------- Google sign-in (Firebase) ---------- */
+let fb=null, user=null, syncT=null, syncState='';
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function initFb(){
+  if(!FIREBASE_CONFIG) return;
+  const b='https://www.gstatic.com/firebasejs/10.12.2/';
+  try{
+    await loadScript(b+'firebase-app-compat.js');
+    await Promise.all([loadScript(b+'firebase-auth-compat.js'),loadScript(b+'firebase-firestore-compat.js')]);
+    firebase.initializeApp(FIREBASE_CONFIG);
+    fb={auth:firebase.auth(),db:firebase.firestore()};
+    fb.auth.getRedirectResult().catch(()=>{});
+    fb.auth.onAuthStateChanged(onUser);
+  }catch(e){syncState='Could not reach the sign-in service. Your progress is still saved on this device.';renderAcct()}
+}
+function signIn(){
+  if(!fb){syncState='Sign-in is still loading. Try again in a moment.';renderAcct();return}
+  const pr=new firebase.auth.GoogleAuthProvider();
+  fb.auth.signInWithPopup(pr).catch(e=>{
+    if(e.code=='auth/popup-blocked'||e.code=='auth/operation-not-supported-in-this-environment') fb.auth.signInWithRedirect(pr);
+    else if(e.code!='auth/popup-closed-by-user'&&e.code!='auth/cancelled-popup-request'){syncState='Sign-in failed ('+e.code+').';renderAcct()}
+  });
+}
+function docRef(){return fb.db.collection('users').doc(user.uid)}
+function pushRemote(){
+  if(!fb||!user) return Promise.resolve();
+  return docRef().set({store:JSON.stringify(store),updated:firebase.firestore.FieldValue.serverTimestamp()})
+    .then(()=>{syncState='Progress saved to your account.';renderAcct()})
+    .catch(e=>{syncState='Could not save to your account ('+(e.code||'error')+'). It is still saved on this device.';renderAcct()});
+}
+function queueSync(){if(!fb||!user)return;clearTimeout(syncT);syncT=setTimeout(pushRemote,1200)}
+function mergeIn(r){
+  for(const k in r.done||{}) if(r.done[k]) store.done[k]=true;
+  ['tempo','best','days','lastEx'].forEach(f=>{const a=store[f]=store[f]||{},b=r[f]||{};for(const k in b)a[k]=a[k]==null?b[k]:(b[k]>a[k]?b[k]:a[k])});
+  store.tcur={...(r.tcur||{}),...store.tcur};
+  const ids=new Set(store.mine.map(s=>s.id));(r.mine||[]).forEach(s=>{if(!ids.has(s.id))store.mine.push(s)});
+  if(r.profile&&(!store.profile||(r.profile.updated||0)>(store.profile.updated||0))){store.profile=r.profile;store.lvl=r.lvl??store.lvl;store.plan=null}
+  if(r.plan&&r.plan.date==today()&&r.plan.v==2){
+    if(!store.plan||store.plan.date!=today()) store.plan=r.plan;
+    else if(JSON.stringify(r.plan.blocks)==JSON.stringify(store.plan.blocks)) store.plan.done=[...new Set([...store.plan.done,...r.plan.done])];
+  }
+  try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}
+}
+async function onUser(u){
+  user=u; renderAcct();
+  if(!u) return;
+  syncState='Syncing your progress…'; renderAcct();
+  try{
+    const snap=await docRef().get();
+    if(snap.exists){try{mergeIn(JSON.parse(snap.data().store||'{}'))}catch(e){}}
+    await pushRemote();
+  }catch(e){syncState='Sync failed ('+(e.code||'error')+'). Your progress is still saved on this device.'}
+  curLvl=null; route(); renderAcct();
+}
+function renderAcct(){
+  const a=$('#acct'); if(a) a.textContent=user?((user.displayName||'Account').split(' ')[0]):(store.profile?.name||'Profile');
+  const c=$('#acctcard'); if(!c) return;
+  c.innerHTML=!FIREBASE_CONFIG?`<h3>Account</h3><p>Google sign-in needs a one-time setup before it can be switched on. Until then, your progress is saved in this browser on this device.</p>`
+   :!fb?`<h3>Account</h3><p>${esc(syncState||'Connecting to the sign-in service…')}</p>`
+   :user?`<h3>Signed in with Google</h3><p>${esc(user.displayName||'')}${user.email?' · '+esc(user.email):''}</p><p class="small">${esc(syncState||'Your progress syncs to your account.')}</p><div class="row"><button id="gout">Sign out</button></div>`
+   :`<h3>Save your progress to an account</h3><p>Sign in with Google to keep your progress safe and pick it up on your phone or computer.</p>${syncState?`<p class="small">${esc(syncState)}</p>`:''}<div class="row"><button class="pri" id="gin">Sign in with Google</button></div>`;
+}
+document.addEventListener('click',e=>{
+  const id=e.target.id;
+  if(id=='gin') signIn();
+  else if(id=='gout'&&fb){fb.auth.signOut();syncState='Signed out. Your progress stays on this device.'}
+  else if(id=='pretake'){wStep=0;wAns={};location.hash='welcome'}
+});
+
 /* ---------- routing ---------- */
-const VIEWS=['today','learn','tab','songs','detect','convert','chords','practice'];
+const VIEWS=['today','learn','tab','songs','detect','convert','chords','practice','welcome','profile'];
 function route(){
-  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';
+  let v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';
+  if(!store.profile) v='welcome';
+  $('#nav').style.display=v=='welcome'?'none':'';
   VIEWS.forEach(n=>$('#v-'+n).classList.toggle('on',n==v));
   $$('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')=='#'+v));
   if(v!='today') stopBlk();
+  if(v=='welcome') renderWelcome();
+  if(v=='profile') renderProfile();
   if(v=='today') renderToday();
   if(v=='tab') renderTab();
   if(v=='learn') renderLearn();
@@ -1310,7 +1529,7 @@ $('#chit').addEventListener('click',()=>{if(trn){trnCount++;$('#ccount').textCon
 $('#prog').value='E5 G5 | A5 | E5 G5 | D5 A5\nE5 G5 | A5 | C5 D5 | E5';
 fillPat(); metDots(); renderPair(); renderChords(); renderPresets();
 window.addEventListener('hashchange',route);
-route();
+route(); renderAcct(); initFb();
 }
 </script>
 </body>

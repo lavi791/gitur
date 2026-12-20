@@ -1293,7 +1293,10 @@ function renderWelcome(){
   if(q.type=='text') body=`<input type="text" id="wname" class="win" placeholder="${q.ph}" value="${esc(val||'')}" autocomplete="given-name" aria-label="${q.q}"><div class="row"><button class="pri" data-wnext>Next</button>${back}</div>`;
   else body=`<div class="opts">${q.opts.map(([v,l,s])=>{const on=q.multi?(val||[]).includes(v):val===v;return `<button class="opt" data-wopt="${esc(String(v))}" aria-pressed="${on}"><b>${esc(l)}</b>${s?`<span>${esc(s)}</span>`:''}</button>`}).join('')}</div>${q.multi?`<div class="row"><button class="pri" data-wnext>Next</button>${back}</div>`:back?`<div class="row">${back}</div>`:''}`;
   $('#wbody').innerHTML=`<div class="small" style="color:#cdb9a8">Question ${wStep+1} of ${n}</div><h1>${esc(q.q)}</h1>${q.sub?`<p>${esc(q.sub)}</p>`:''}${body}
-    ${wStep==0?`<p class="small" style="color:#cdb9a8">${FIREBASE_CONFIG?'Already have an account? <button class="lnk" data-wsign>Sign in with Google</button> · ':''}<button class="lnk" data-wskip>Skip the questions</button></p>`:''}`;
+    ${wStep==0?`<details style="color:#efe5d3"><summary class="lnk" style="display:inline-flex;align-items:center">Moving from another device? Paste your progress code</summary>
+      <div style="display:grid;gap:8px;margin-top:8px"><textarea id="mvin0" rows="3" class="win" placeholder="FP1.…" aria-label="Progress code"></textarea>
+      <div class="row"><button class="pri" id="mvload0" data-in="mvin0" data-msg="mvmsg0">Load my progress</button><span class="small" id="mvmsg0" style="color:#ff9d85"></span></div></div></details>
+    <p class="small" style="color:#cdb9a8">${FIREBASE_CONFIG?'Already have an account? <button class="lnk" data-wsign>Sign in with Google</button> · ':''}<button class="lnk" data-wskip>Skip the questions</button></p>`:''}`;
   if(q.type=='text') setTimeout(()=>{const i=$('#wname');if(i&&!i.value)i.focus()},50);
 }
 function finishWelcome(skip){
@@ -1333,6 +1336,13 @@ function renderProfile(){
      <div class="row"><a class="btn pri" href="#today">Today's plan</a><button id="pretake">Retake the questions</button></div></div>
    <div class="stats">${[[`${lv+1}`,`Level: ${LEVELS[lv].n}`],[streak(),'Day streak'],[best,'Longest streak'],[total,'Minutes practised'],[dk.length,'Practice days'],[`${lessons}/${lt}`,'Lessons done'],[`${mast}/${EX.length}`,'Exercises mastered']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>
    <div class="card" id="acctcard"></div>
+   <div class="card"><h3>Move my progress to another device</h3>
+     <p>Copy your progress code here, then paste it on your other phone or computer. Your level, answers, streak, tempos, lessons and saved songs carry over.</p>
+     <div class="row"><button class="pri" id="mvcopy">Copy my progress code</button><span class="small" id="mvmsg1"></span></div>
+     <textarea id="mvout" rows="3" readonly hidden aria-label="Your progress code"></textarea>
+     <label for="mvin">Paste a code from another device</label>
+     <textarea id="mvin" rows="3" placeholder="FP1.…"></textarea>
+     <div class="row"><button id="mvload" data-in="mvin" data-msg="mvmsg2">Load progress</button><span class="small" id="mvmsg2"></span></div></div>
    <div><h2>Tempo progress</h2>${tried.length?`<div class="tbars">${tried.map(e=>{const b=store.tempo[e.id];return `<div class="tbar"><span>${esc(e.cat=='piece'?e.pt+' · '+e.short:e.t)}</span><div class="meter2"><i style="width:${Math.min(100,b/e.goal*100)}%"></i></div><small>${b} of ${e.goal} bpm</small></div>`}).join('')}</div>`:'<p class="small">Press "I played it clean" on any exercise and your tempos appear here.</p>'}</div>
    <div><h2>Your answers</h2><div class="ans">${QS.filter(q=>q.k!='name').map(q=>`<div><span class="small">${esc(q.q)}</span><span>${esc(lab(q))}</span></div>`).join('')}</div></div>`;
   renderAcct();
@@ -1407,6 +1417,38 @@ document.addEventListener('click',e=>{
   else if(id=='pretake'){wStep=0;wAns={};location.hash='welcome'}
 });
 
+/* ---------- move progress between devices ---------- */
+const b64u=b=>{let s='';const a=new Uint8Array(b);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unb64u=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');const s=atob(t+'==='.slice((t.length+3)%4));return Uint8Array.from(s,c=>c.charCodeAt(0))};
+async function packCode(){
+  const raw=new TextEncoder().encode(JSON.stringify(store));
+  if(window.CompressionStream){const z=await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();return 'FP1.'+b64u(z)}
+  return 'FP0.'+b64u(raw);
+}
+async function unpackCode(code){
+  code=code.replace(/\s+/g,'');const m=/^FP([01])\.([A-Za-z0-9_-]+)$/.exec(code);if(!m) throw new Error('That is not a Fretpath progress code.');
+  let bytes=unb64u(m[2]);
+  if(m[1]=='1'){if(!window.DecompressionStream) throw new Error('This browser is too old to read the code.');bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
+  const o=JSON.parse(new TextDecoder().decode(bytes)); if(!o||typeof o!='object') throw new Error('The code is damaged.'); return o;
+}
+document.addEventListener('click',async e=>{
+  if(e.target.id=='mvcopy'){
+    const c=await packCode(), out=$('#mvout'); out.hidden=false; out.value=c;
+    try{await navigator.clipboard.writeText(c);$('#mvmsg1').textContent='Copied. Paste it on your other device.'}
+    catch(err){out.select();$('#mvmsg1').textContent='Select the code below and copy it.'}
+  }
+  if(e.target.id=='mvload'||e.target.id=='mvload0'){
+    const inp=$('#'+e.target.dataset.in), msg=()=>$('#'+e.target.dataset.msg);
+    try{
+      const o=await unpackCode(inp.value); mergeIn(o);
+      if(o.profile){store.profile=o.profile;store.lvl=o.lvl??levelFrom(o.profile)}
+      store.plan=null; curLvl=null; openBlk=null; wStep=0; wAns={}; save();
+      if(e.target.id=='mvload0'){location.hash='today';route()}
+      else{inp.value='';route();const m=$('#mvmsg2');if(m)m.textContent='Progress loaded and combined with this device.'}
+    }catch(err){const m=msg();if(m)m.textContent=err.message||'That code could not be read.'}
+  }
+});
+
 /* ---------- context for the AI helper and coach ---------- */
 window.fretpathContext=()=>{
   const p=store.profile; if(!p) return undefined;
@@ -1427,6 +1469,7 @@ function route(){
   if(v!='coach'&&window.FretCoach&&FretCoach.isRunning&&FretCoach.isRunning()) FretCoach.stop();
   if(v=='coach'&&window.FretCoach&&!(FretCoach.isRunning&&FretCoach.isRunning())) FretCoach.mount($('#coach-root'));
   if(v=='ask'&&window.FretAI) FretAI.mount($('#ai-root'));
+  renderAcct();
   if(v=='welcome') renderWelcome();
   if(v=='profile') renderProfile();
   if(v=='today') renderToday();

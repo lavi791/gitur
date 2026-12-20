@@ -1239,7 +1239,14 @@ $('#presets').addEventListener('click',e=>{
 });
 
 /* ---------- profile & welcome questions ---------- */
-const FIREBASE_CONFIG=null; // paste the Firebase web config object here to turn on Google sign-in
+const FIREBASE_CONFIG={ // Firebase web config (public; Firestore rules keep each user's data private)
+  apiKey:"AIzaSyDqw_FQgSxOSiCMlutVR2M7fYYe33rfkrs",
+  authDomain:"gitur-26cbe.firebaseapp.com",
+  projectId:"gitur-26cbe",
+  storageBucket:"gitur-26cbe.firebasestorage.app",
+  messagingSenderId:"510230732215",
+  appId:"1:510230732215:web:37c2326778da975011dc32"
+};
 const QS=[
  {k:'name',q:'What should we call you?',type:'text',ph:'Your first name'},
  {k:'exp',q:'Where are you on guitar right now?',opts:[['new','Never really played','Starting from zero'],['few','I know a few chords','Changes are still slow'],['songs','I can strum songs','Open chords and a few strumming patterns'],['fingers','I play fingerstyle or barre chords','Ready for more technique'],['adv','I play well','I want to reach master level']]},

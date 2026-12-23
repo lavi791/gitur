@@ -21,7 +21,7 @@ canvas{width:100%;height:100%;display:block}
 .card{border:0;font-size:34px}
 .card.up{background:var(--ink);color:#14231f}
 .card.done{background:var(--hot);color:#231700}
-#msg{min-height:24px;margin:12px 0 0;color:var(--dim);text-align:center;max-width:400px}
+#msg{min-height:24px;margin:12px 0;color:var(--dim);text-align:center;max-width:400px}
 </style>
 </head>
 <body>
@@ -32,6 +32,7 @@ canvas{width:100%;height:100%;display:block}
 <div class="bar"><span id="score"></span><span id="best"></span><button id="again">Restart</button></div>
 <div id="stage"></div>
 <p id="msg" aria-live="polite"></p>
+<button id="dl" hidden>Download to play offline</button>
 <script>
 const $=id=>document.getElementById(id),stage=$('stage');
 let mode,timer,api={},mem={};
@@ -137,6 +138,13 @@ addEventListener('pointerup',e=>{
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{b.blur();start(b.dataset.g)});
 $('again').onclick=e=>{e.target.blur();start(mode)};
 start('snake');
+// Online only: save an offline copy on opening (once per tab, so a refresh doesn't save it again).
+if(location.protocol.startsWith('http')){
+  const get=()=>{const a=document.createElement('a');a.href=location.pathname;a.download='nook.html';document.body.append(a);a.click();a.remove()};
+  $('dl').hidden=false;$('dl').onclick=get;
+  let seen=false;try{seen=sessionStorage.getItem('nook-dl');sessionStorage.setItem('nook-dl','1')}catch(e){}
+  if(!seen)get();
+}
 </script>
 </body>
 </html>

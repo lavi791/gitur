@@ -9,7 +9,7 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.4 ui-rounded,"Trebuchet MS",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:20px 16px}
 h1{margin:0 0 14px;font-size:30px}
-nav{display:flex;gap:8px;margin-bottom:14px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:14px}
 button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 16px;cursor:pointer}
 button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 nav button[aria-pressed=true]{background:var(--hot);color:#231700;border-color:var(--hot);font-weight:700}
@@ -27,7 +27,7 @@ canvas{width:100%;height:100%;display:block}
 <body>
 <h1>Nook</h1>
 <nav>
-<button data-g="snake">Snake</button><button data-g="merge">2048</button><button data-g="memory">Memory</button>
+<button data-g="snake">Snake</button><button data-g="snake2">Snake 2</button><button data-g="merge">2048</button><button data-g="memory">Memory</button>
 </nav>
 <div class="bar"><span id="score"></span><span id="best"></span><button id="again">Restart</button></div>
 <div id="stage"></div>
@@ -46,26 +46,32 @@ function score(n,label='Score'){
 function start(g){
   mode=g;clearInterval(timer);stage.innerHTML='';api={};
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g));
-  ({snake,merge,memory})[g]();
+  ({snake,snake2,merge,memory})[g]();
 }
-function snake(){
+function snake2(){snake(true)}
+function snake(two){
+  const rocks=two?[[4,4],[5,4],[4,5],[15,4],[14,4],[15,5],[4,15],[5,15],[4,14],[15,15],[14,15],[15,14]]:[];
+  const hit=(a,p)=>a.some(b=>b[0]===p[0]&&b[1]===p[1]);
   const N=20,S=20,c=document.createElement('canvas');c.width=c.height=N*S;stage.append(c);
   const x=c.getContext('2d');
   let body=[[8,10],[7,10],[6,10]],d=[1,0],queue=[],food,pts=0,on=false,dead=false;
-  const drop=()=>{do food=[Math.random()*N|0,Math.random()*N|0];while(body.some(b=>b[0]===food[0]&&b[1]===food[1]))};
+  const drop=()=>{do food=[Math.random()*N|0,Math.random()*N|0];while(hit(body,food)||hit(rocks,food))};
   const draw=()=>{
     x.fillStyle='#1d332d';x.fillRect(0,0,400,400);
+    x.fillStyle='#7d968c';rocks.forEach(b=>x.fillRect(b[0]*S,b[1]*S,S,S));
     x.fillStyle='#ff6f59';x.beginPath();x.arc(food[0]*S+10,food[1]*S+10,8,0,7);x.fill();
     body.forEach((b,i)=>{x.fillStyle=i?'#d99324':'#ffb43b';x.fillRect(b[0]*S+1,b[1]*S+1,S-2,S-2)});
   };
   const step=()=>{
     if(queue.length)d=queue.shift();
-    const h=[body[0][0]+d[0],body[0][1]+d[1]],eat=h[0]===food[0]&&h[1]===food[1];
+    const h=[body[0][0]+d[0],body[0][1]+d[1]];
+    if(two){h[0]=(h[0]+N)%N;h[1]=(h[1]+N)%N}
+    const eat=h[0]===food[0]&&h[1]===food[1];
     const rest=eat?body:body.slice(0,-1);
-    if(h[0]<0||h[1]<0||h[0]>=N||h[1]>=N||rest.some(b=>b[0]===h[0]&&b[1]===h[1])){
+    if(h[0]<0||h[1]<0||h[0]>=N||h[1]>=N||hit(rest,h)||hit(rocks,h)){
       clearInterval(timer);dead=true;say('Crashed! Press Restart to go again.');return}
     body=[h,...rest];
-    if(eat){score(++pts);drop()}
+    if(eat){score(++pts);drop();if(two){clearInterval(timer);timer=setInterval(step,Math.max(60,120-pts*4))}}
     draw();
   };
   api.move=(a,b)=>{
@@ -74,7 +80,7 @@ function snake(){
     if(!(a===-l[0]&&b===-l[1])&&queue.length<2)queue.push([a,b]);
     if(!on){on=true;say('');timer=setInterval(step,120)}
   };
-  drop();draw();score(0);say('Arrow keys or swipe to start.');
+  drop();draw();score(0);say(two?'Dodge the rocks. Edges wrap around, and it speeds up.':'Arrow keys or swipe to start.');
 }
 function merge(){
   let g=Array(16).fill(0),pts=0,won=false;

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15100c);--ink:light-dark(#1f1510,#f2e9e1);--mute:light-dark(#6c5a4f,#b8a699);--panel:light-dark(#f7f1ea,#211813);--line:light-dark(#e4d8cc,#3b2c24);--acc:light-dark(#cf3a1f,#ff6b4a);--accbg:light-dark(#fde8e2,#3a1d15);--wood:#2b1710;--pearl:#efe5d3}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15100c);--ink:light-dark(#1f1510,#f2e9e1);--mute:light-dark(#6c5a4f,#b8a699);--panel:light-dark(#f7f1ea,#211813);--line:light-dark(#e4d8cc,#3b2c24);--acc:light-dark(#cf3a1f,#ff6b4a);--accbg:light-dark(#fde8e2,#3a1d15);--onacc:light-dark(#ffffff,#1f0d07);--wood:#2b1710;--pearl:#efe5d3}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -22,7 +22,7 @@ p{margin:.4em 0}
 a{color:var(--acc)}
 button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 button,.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
-button.pri,.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.pri,.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 select,input[type=text],input[type=search],input[type=number],textarea{min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);width:100%}
 textarea{font-variant-ligatures:none;font-family:'JetBrains Mono',monospace;font-size:15px;line-height:1.5}
@@ -137,7 +137,7 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:44px}
 .strings{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .strings button{justify-content:center;flex-direction:column;gap:0;padding:6px 0;font:800 20px Archivo,sans-serif}
 .strings button small{font:500 12px Inter;color:var(--mute)}
-.strings button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.strings button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .strings button[aria-pressed=true] small{color:#fff}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .count{font:800 72px/1 Archivo,sans-serif;color:var(--acc)}
@@ -158,11 +158,11 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:44px}
 .timer{font:800 48px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
 .tabbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
 .tabv{display:flex;flex-wrap:wrap;row-gap:14px;font:14px/1.3 'JetBrains Mono',monospace;font-variant-ligatures:none;white-space:pre}
-.tb{display:flex}.tc{display:inline-block;border-radius:3px}.tc.on{background:var(--acc);color:#fff}
+.tb{display:flex}.tc{display:inline-block;border-radius:3px}.tc.on{background:var(--acc);color:var(--onacc)}
 .meter2{height:8px;border-radius:4px;background:var(--panel);border:1px solid var(--line);overflow:hidden}.meter2 i{display:block;height:100%;background:var(--acc)}
 .player{display:grid;gap:12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button[aria-pressed=true],.presets button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chips button[aria-pressed=true],.presets button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .exlist{display:grid;gap:6px}
 .exlist button{justify-content:space-between;width:100%;text-align:left;background:var(--bg)}
@@ -355,7 +355,28 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* ---------- storage ---------- */
 const KEY='fretpath.v1';
 const store={done:{},mine:[],best:{},lvl:null,tempo:{},tcur:{},lastEx:{},days:{},plan:null,profile:null};
-try{Object.assign(store,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+/* Saved progress can come from a pasted code or the cloud, so only known fields of the right type are kept.
+   Without this, a tampered progress code could put HTML (and scripts) on the page. */
+const DAY=/^\d{4}-\d\d-\d\d$/;
+function cleanStore(r){
+  r=r&&typeof r=='object'&&!Array.isArray(r)?r:{};
+  const obj=x=>x&&typeof x=='object'&&!Array.isArray(x)?x:{}, str=(x,n)=>typeof x=='string'?x.slice(0,n):'';
+  const word=x=>typeof x=='string'&&/^[a-z0-9]{1,20}$/i.test(x)?x:'', words=x=>Array.isArray(x)?x.map(word).filter(Boolean).slice(0,20):[];
+  const int=(x,lo,hi)=>typeof x=='number'&&Number.isFinite(x)&&x>=lo&&x<=hi?x:null;
+  const map=(x,val,key)=>Object.fromEntries(Object.entries(obj(x)).filter(([k])=>/^[\w.:#-]{1,60}$/.test(k)&&k!='__proto__'&&(!key||key.test(k))).map(([k,v])=>[k,val(v)]).filter(e=>e[1]!=null));
+  const o={done:map(r.done,v=>v?true:null),best:map(r.best,v=>int(v,0,999)),tempo:map(r.tempo,v=>int(v,0,999)),tcur:map(r.tcur,v=>int(v,20,999)),
+    lastEx:map(r.lastEx,v=>typeof v=='string'&&DAY.test(v)?v:null),days:map(r.days,v=>int(v,0,1440),DAY),lvl:Number.isInteger(r.lvl)?int(r.lvl,0,5):null,mine:[],plan:null,profile:null};
+  o.mine=(Array.isArray(r.mine)?r.mine:[]).filter(s=>s&&typeof s=='object'&&typeof s.id=='string'&&/^[\w-]{1,40}$/.test(s.id)&&typeof s.x=='string').slice(0,300).map(s=>({
+    id:s.id,t:str(s.t,120)||'My song',a:str(s.a,120),k:/^[A-G][#b]?m?$/.test(s.k)?s.k:'C',ti:/^\d{1,2}\/\d{1,2}$/.test(s.ti)?s.ti:'4/4',b:int(s.b,30,300)||90,st:'',p:'',x:str(s.x,20000)}));
+  const p=r.profile;
+  if(p&&typeof p=='object') o.profile={name:str(p.name,40),exp:word(p.exp)||'songs',skills:words(p.skills),styles:words(p.styles),goals:words(p.goals),
+    mins:int(p.mins,5,120)||15,days:int(p.days,1,7)||5,guitar:word(p.guitar)||'acoustic',updated:int(p.updated,0,9e15)||0,created:int(p.created,0,9e15)||Date.now(),...(p.skipped?{skipped:1}:{})};
+  const pl=r.plan, CH=/^[A-G][#b]?[\w#]{0,8}$/;
+  if(pl&&pl.v==2&&DAY.test(pl.date)&&Array.isArray(pl.blocks)&&pl.blocks.length<=8&&pl.blocks.every(b=>b&&word(b.t)&&/^[\w -]{1,40}$/.test(b.k)&&int(b.m,1,120)&&(b.ex==null||/^[\w.-]{1,40}$/.test(b.ex))&&(b.song==null||/^[\w-]{1,40}$/.test(b.song))&&(b.pair==null||Array.isArray(b.pair)&&b.pair.length==2&&b.pair.every(c=>CH.test(c)))))
+    o.plan={v:2,date:pl.date,done:(Array.isArray(pl.done)?pl.done:[]).filter(Number.isInteger),blocks:pl.blocks.map(({t,k,m,ex,song,pair})=>({t,k,m,...(ex?{ex}:{}),...(song?{song}:{}),...(pair?{pair}:{})}))};
+  return o;
+}
+try{Object.assign(store,cleanStore(JSON.parse(localStorage.getItem(KEY))))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}queueSync()}
 
 /* ---------- theory ---------- */
@@ -972,7 +993,7 @@ function convert(){
    <div><h3>What changed</h3><div class="map" style="margin-top:8px">${pairs.map(([a,b])=>`<span class="pill">${esc(a)}${a!=b?' → <b>'+esc(b)+'</b>':''}</span>`).join('')}</div></div>
    <div><h3>Shapes to play</h3><div class="mini" style="margin-top:8px">${[...new Set(out.flat())].map(card).join('')}</div></div>
    <div><h3>Bars</h3><div class="bars" id="cbars" style="margin-top:8px">${out.map((b,i)=>`<div data-i="${i}">${b.map(esc).join('<span class="small">·</span>')}</div>`).join('')}</div></div>
-   ${kind=='pick'?`<div><h3>Fingerpicking tab</h3><p class="small">${esc(PATS[pk].n.replace(/\s+/g,' '))}, eighth notes${PATS[pk].swing?' played with a swing (long-short) feel':''}. Thumb plays the bass notes; fingers play strings G, B and e.</p><pre id="ctab">${esc(tab)}</pre></div>`
+   ${kind=='pick'?`<div><h3>Fingerpicking tab</h3><p class="small">${esc(PATS[pk].n.replace(/\s+/g,' '))}, eighth notes${PATS[pk].swing?' played with a swing (long-short) feel':''}. Thumb plays the bass notes; fingers play strings G, B and e.</p><pre id="ctab" tabindex="0" role="region" aria-label="Generated tab">${esc(tab)}</pre></div>`
    :`<div><h3>Strumming pattern, every bar</h3><div class="strum" style="margin-top:8px">${[...sp].map((c,i)=>`<span class="${c=='D'?'d':c=='U'?'u':c=='X'?'x':''}">${c=='D'?'↓':c=='U'?'↑':c=='X'?'×':'·'}<em>${cnt[i]}</em></span>`).join('')}</div><p class="small">↓ down, ↑ up, × slap the strings with your strumming palm, · keep your hand moving but miss the strings.</p></div>`}`;
 }
 function convText(){
@@ -1143,7 +1164,7 @@ function renderToday(){
   $('#ttitle').textContent=`${P.name?P.name+', your':'Your'} ${tot} minutes`;
   const mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));let wk=0;for(let i=0;i<7;i++){const x=new Date(mon);x.setDate(mon.getDate()+i);if(store.days[dkey(x)])wk++}
   $('#tweek').textContent=`This week: ${wk} of ${P.days||5} practice days`;
-  $('#tsum').textContent=p.done.length>=p.blocks.length?`Session complete: ${mins} minutes today. Come back tomorrow to keep the streak going.`:mins?`${mins} minutes done today. Keep going, or come back later.`:'Four short blocks picked for your level and for what needs work most. Finish any block to count today in your streak.';
+  $('#tsum').textContent=p.done.length>=p.blocks.length?`Session complete: ${mins} minutes today. Come back tomorrow to keep the streak going.`:mins?`${mins} minutes done today. Keep going, or come back later.`:p.blocks.length+' short blocks picked for your level and for what needs work most. Finish any block to count today in your streak.';
   const y=now.getFullYear(), m=now.getMonth(), first=(new Date(y,m,1).getDay()+6)%7, n=new Date(y,m+1,0).getDate();
   $('#tmon').textContent=now.toLocaleDateString(undefined,{month:'long',year:'numeric'});
   $('#tcal').innerHTML=['M','T','W','T','F','S','S'].map(x=>`<div>${x}</div>`).join('')+rep(first,()=>'<span class="pad"></span>').join('')+
@@ -1387,6 +1408,7 @@ function pushRemote(){
 }
 function queueSync(){if(!fb||!user)return;clearTimeout(syncT);syncT=setTimeout(pushRemote,1200)}
 function mergeIn(r){
+  r=cleanStore(r);
   for(const k in r.done||{}) if(r.done[k]) store.done[k]=true;
   ['tempo','best','days','lastEx'].forEach(f=>{const a=store[f]=store[f]||{},b=r[f]||{};for(const k in b)a[k]=a[k]==null?b[k]:(b[k]>a[k]?b[k]:a[k])});
   store.tcur={...(r.tcur||{}),...store.tcur};
@@ -1398,9 +1420,28 @@ function mergeIn(r){
   }
   try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}
 }
+/* One browser can be shared. Progress on this device belongs to whoever signed in last, so when a different
+   person signs in we set the first person's progress aside instead of mixing it into the new account. */
+const OWNER='fretpath.owner';
+function claimDevice(uid){
+  try{
+    const prev=localStorage.getItem(OWNER);
+    if(prev&&prev!=uid){
+      localStorage.setItem(KEY+'.'+prev,JSON.stringify(store));
+      Object.assign(store,cleanStore({}));
+      const mineBefore=localStorage.getItem(KEY+'.'+uid);
+      if(mineBefore) Object.assign(store,cleanStore(JSON.parse(mineBefore)));
+      localStorage.removeItem(KEY+'.'+uid);
+    }
+    localStorage.setItem(OWNER,uid);
+    localStorage.setItem(KEY,JSON.stringify(store));
+  }catch(e){}
+}
 async function onUser(u){
+  clearTimeout(syncT);
   user=u; renderAcct();
   if(!u) return;
+  claimDevice(u.uid);
   syncState='Syncing your progress…'; renderAcct();
   try{
     const snap=await docRef().get();
@@ -1420,7 +1461,7 @@ function renderAcct(){
 document.addEventListener('click',e=>{
   const id=e.target.id;
   if(id=='gin') signIn();
-  else if(id=='gout'&&fb){fb.auth.signOut();syncState='Signed out. Your progress stays on this device.'}
+  else if(id=='gout'&&fb){clearTimeout(syncT);/* don't get stuck when offline */Promise.race([pushRemote(),new Promise(ok=>setTimeout(ok,2500))]).finally(()=>{syncState='Signed out. Your progress stays on this device.';fb.auth.signOut()})}
   else if(id=='pretake'){wStep=0;wAns={};location.hash='welcome'}
 });
 
@@ -1436,7 +1477,7 @@ async function unpackCode(code){
   code=code.replace(/\s+/g,'');const m=/^FP([01])\.([A-Za-z0-9_-]+)$/.exec(code);if(!m) throw new Error('That is not a Fretpath progress code.');
   let bytes=unb64u(m[2]);
   if(m[1]=='1'){if(!window.DecompressionStream) throw new Error('This browser is too old to read the code.');bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
-  const o=JSON.parse(new TextDecoder().decode(bytes)); if(!o||typeof o!='object') throw new Error('The code is damaged.'); return o;
+  const o=JSON.parse(new TextDecoder().decode(bytes)); if(!o||typeof o!='object') throw new Error('The code is damaged.'); return cleanStore(o);
 }
 document.addEventListener('click',async e=>{
   if(e.target.id=='mvcopy'){
@@ -1471,7 +1512,7 @@ function route(){
   if(!store.profile) v='welcome';
   $('#nav').style.display=v=='welcome'?'none':'';
   VIEWS.forEach(n=>$('#v-'+n).classList.toggle('on',n==v));
-  $$('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')=='#'+v));
+  $$('#nav a').forEach(a=>a.getAttribute('href')=='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(v!='today') stopBlk();
   if(v!='coach'&&window.FretCoach&&FretCoach.isRunning&&FretCoach.isRunning()) FretCoach.stop();
   if(v=='coach'&&window.FretCoach&&!(FretCoach.isRunning&&FretCoach.isRunning())) FretCoach.mount($('#coach-root'));

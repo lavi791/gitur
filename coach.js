@@ -54,7 +54,7 @@
       '.fco-badge{position:absolute;left:8px;top:8px;right:8px;width:max-content;max-width:calc(100% - 16px);font-size:13px;padding:4px 10px;border-radius:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}',
       '.fco-badge:empty{display:none}',
       '.fco-side{display:grid;gap:12px}',
-      '.fco-drills button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}',
+      '.fco-drills button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}',
       '.fco-tip{border:1.5px solid var(--acc);background:var(--accbg);border-radius:14px;padding:12px 14px;min-height:88px}',
       '.fco-tip b{font:700 13px Archivo,Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}',
       '.fco-tip p{margin:4px 0 0;font-size:16px}',
